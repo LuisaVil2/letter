@@ -49,13 +49,25 @@
 const ns='http://www.w3.org/2000/svg', arch=document.getElementById('architecture'), ground=document.getElementById('groundflowers');
 function shape(parent,tag,attrs){const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));parent.appendChild(el);return el}
 let seed=71;function random(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
-// Buildings are drawn from the vanishing point outward.
-for(let side of [-1,1]){const group=shape(arch,'g',side===1?{transform:'translate(1200 0) scale(-1 1)'}:{});
-for(let i=0;i<7;i++){let s=Math.pow(1.43,i),x=560-56*s,y=335+12*s,w=48*s,h=90*s;
-shape(group,'path',{d:'M'+x+' '+(y-h)+' l'+w+' '+(-19*s)+' v'+h+' l'+(-w)+' '+(19*s)+'Z',fill:'url(#wood)',stroke:'#37332c','stroke-width':2*s});
-shape(group,'path',{d:'M'+(x-14*s)+' '+(y-h+4*s)+' l'+(28*s)+' '+(-30*s)+' '+(55*s)+' '+(-18*s)+' '+(-22*s)+' '+(32*s)+'Z',fill:'#403e36',stroke:'#302e28','stroke-width':2*s});
-for(let j=0;j<3;j++){shape(group,'path',{d:'M'+(x+(7+j*13)*s)+' '+(y-h+22*s-j*4*s)+' v'+(34*s)+' l'+(8*s)+' '+(-3*s)+' v'+(-34*s)+'Z',fill:'#292a24',stroke:'#78674f','stroke-width':1.2*s})}
-}}
+// Receding wooden street fronts and tiled eaves.
+function poly(parent,points,fill,stroke,width){return shape(parent,'polygon',{points:points.map(p=>p.join(',')).join(' '),fill,stroke,'stroke-width':width,'stroke-linejoin':'round'})}
+for(let side of [-1,1]){
+ const g=shape(arch,'g',side===1?{transform:'translate(1200 0) scale(-1 1)'}:{});
+ const X=t=>600-305*t, bottom=t=>330+350*t, top=t=>330-145*t;
+ for(let i=0;i<8;i++){
+  let a=.10*Math.pow(1.48,i),b=.10*Math.pow(1.48,i+1);
+  let A=[X(a),top(a)],B=[X(b),top(b)],C=[X(b),bottom(b)],D=[X(a),bottom(a)];
+  poly(g,[A,B,C,D],'url(#wood)','#332d26',Math.max(1,b*4));
+  for(let j=0;j<5;j++){
+   let t=a+(b-a)*(j+.5)/5, u=t+(b-a)*.12;
+   let yy=q=>top(q)+(bottom(q)-top(q))*.22, zz=q=>top(q)+(bottom(q)-top(q))*.68;
+   poly(g,[[X(t),yy(t)],[X(u),yy(u)],[X(u),zz(u)],[X(t),zz(t)]],'#302e27','#89765d',Math.max(.5,b*1.7));
+  }
+  let ra=[X(a)-80*a,top(a)-65*a],rb=[X(b)-80*b,top(b)-65*b];
+  poly(g,[ra,rb,[X(b)+20*b,top(b)+12*b],[X(a)+20*a,top(a)+12*a]],'#46453d','#302d27',Math.max(1,b*4));
+  for(let j=1;j<5;j++){let f=j/5;shape(g,'path',{d:'M'+(ra[0]*(1-f)+X(a)*f)+' '+(ra[1]*(1-f)+top(a)*f)+' L'+(rb[0]*(1-f)+X(b)*f)+' '+(rb[1]*(1-f)+top(b)*f),stroke:'#777365','stroke-width':Math.max(.5,b),'opacity':.6})}
+ }
+}
 for(let i=0;i<95;i++){let side=random()<.5?-1:1,depth=random(),x=600+side*(48+depth*530),y=350+depth*depth*470,scale=.12+depth*.8;
 shape(ground,'use',{href:'#lily',transform:'translate('+x+' '+y+') rotate('+(-18+random()*36)+') scale('+scale+')',opacity:.65+random()*.35})}
 const open=document.getElementById('open'),letter=document.getElementById('letter'),finale=document.getElementById('finale'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
